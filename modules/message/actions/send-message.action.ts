@@ -708,6 +708,8 @@ export async function sendMessageAction(values: unknown) {
     fileType,
   });
 
+console.log("USER MESSAGE SAVED =", userMessage);
+
   // ============================
   // Rename Chat
   // ============================

@@ -1108,6 +1108,7 @@ export default function MessageItem({
   message,
   chatId,
 }: Props) {
+  console.log("MESSAGE =", message);
   const isUser = message.role === "USER";
 
   const [isEditing, setIsEditing] = useState(false);
@@ -1233,7 +1234,7 @@ export default function MessageItem({
                 : "border border-zinc-800 bg-zinc-900 text-zinc-100"
             }`}
           >
-            {isUser ? (
+            {/* {isUser ? (
               isEditing ? (
                 <div className="flex w-full min-w-[200px] flex-col gap-2 sm:min-w-[320px]">
                   <textarea
@@ -1289,20 +1290,130 @@ export default function MessageItem({
                 </div>
               )
             ) : (
-              <div className="min-w-0 space-y-3 overflow-x-auto">
-                {message.imageUrl && (
-                  <img
-                    src={message.imageUrl}
-                    alt="Uploaded"
-                    className="max-h-60 w-full rounded-xl border border-zinc-700 object-cover sm:max-h-80"
-                  />
-                )}
+              // <div className="min-w-0 space-y-3 overflow-x-auto">
+              //   {message.imageUrl && (
+              //     <img
+              //       src={message.imageUrl}
+              //       alt="Uploaded"
+              //       className="max-h-60 w-full rounded-xl border border-zinc-700 object-cover sm:max-h-80"
+              //     />
+              //   )}
 
-                <MarkdownRenderer
-                  content={message.content}
-                />
-              </div>
-            )}
+              //   <MarkdownRenderer
+              //     content={message.content}
+              //   />
+              // </div>
+              <div className="min-w-0 space-y-3 overflow-x-auto">
+
+  {message.fileType === "image" && message.fileUrl && (
+    <img
+      src={message.fileUrl}
+      alt="Uploaded"
+      className="max-h-60 w-full rounded-xl border border-zinc-700 object-cover sm:max-h-80"
+    />
+  )}
+
+  {message.fileType === "pdf" && message.fileUrl && (
+    <a
+      href={message.fileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center rounded-lg bg-zinc-800 px-3 py-2 text-sm text-blue-400 hover:bg-zinc-700"
+    >
+      📄 View PDF
+    </a>
+  )}
+
+  <MarkdownRenderer content={message.content} />
+
+</div>
+            )} */}
+            {isUser ? (
+  isEditing ? (
+    <div className="flex w-full min-w-[200px] flex-col gap-2 sm:min-w-[320px]">
+      <textarea
+        value={editContent}
+        onChange={(e) => setEditContent(e.target.value)}
+        rows={3}
+        disabled={isSubmitting}
+        className="w-full resize-none rounded-lg border border-zinc-300 bg-white p-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-500"
+      />
+
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={() => {
+            setIsEditing(false);
+            setEditContent(message.content);
+          }}
+          className="rounded-md bg-zinc-200 p-1.5 text-zinc-700 hover:bg-zinc-300"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <button
+          onClick={handleUpdate}
+          disabled={isSubmitting || !editContent.trim()}
+          className="rounded-md bg-zinc-900 p-1.5 text-white hover:bg-zinc-800"
+        >
+          <Check className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div className="space-y-3">
+
+      {message.fileType === "image" && message.fileUrl && (
+        <img
+          src={message.fileUrl}
+          alt="Uploaded"
+          className="max-h-60 w-full rounded-xl border border-zinc-300 object-cover sm:max-h-80"
+        />
+      )}
+
+      {message.fileType === "pdf" && message.fileUrl && (
+        <a
+          href={message.fileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center rounded-lg bg-zinc-200 px-3 py-2 text-sm text-blue-700 hover:bg-zinc-300"
+        >
+          📄 View PDF
+        </a>
+      )}
+
+      {message.content && (
+        <p className="whitespace-pre-wrap break-words">
+          {message.content}
+        </p>
+      )}
+    </div>
+  )
+) : (
+  <div className="min-w-0 space-y-3 overflow-x-auto">
+
+    {message.fileType === "image" && message.fileUrl && (
+      <img
+        src={message.fileUrl}
+        alt="Uploaded"
+        className="max-h-60 w-full rounded-xl border border-zinc-700 object-cover sm:max-h-80"
+      />
+    )}
+
+    {message.fileType === "pdf" && message.fileUrl && (
+      <a
+        href={message.fileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center rounded-lg bg-zinc-800 px-3 py-2 text-sm text-blue-400 hover:bg-zinc-700"
+      >
+        📄 View PDF
+      </a>
+    )}
+
+    <MarkdownRenderer content={message.content} />
+
+  </div>
+)}
           </div>
         </div>
       </div>
