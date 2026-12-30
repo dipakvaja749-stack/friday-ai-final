@@ -1,5 +1,11 @@
 "use client";
-import { Settings, LogOut, Sparkles, CreditCard, UserRound } from "lucide-react";
+import {
+  Settings,
+  LogOut,
+  Sparkles,
+  CreditCard,
+  UserRound,
+} from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -9,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
+import { signOut } from "next-auth/react";
 
 interface UserDropdownProps {
   name: string;
@@ -17,7 +24,12 @@ interface UserDropdownProps {
   collapsed?: boolean;
 }
 
-export function UserDropdown({ name, email, avatarUrl, collapsed }: UserDropdownProps) {
+export function UserDropdown({
+  name,
+  email,
+  avatarUrl,
+  collapsed,
+}: UserDropdownProps) {
   const initials = name
     .split(" ")
     .map((n) => n[0])
@@ -38,8 +50,12 @@ export function UserDropdown({ name, email, avatarUrl, collapsed }: UserDropdown
           </Avatar>
           {!collapsed && (
             <div className="flex flex-1 flex-col items-start overflow-hidden text-left">
-              <span className="truncate text-[13px] font-medium text-foreground">{name}</span>
-              <span className="truncate text-[11px] text-muted-foreground">{email}</span>
+              <span className="truncate text-[13px] font-medium text-foreground">
+                {name}
+              </span>
+              <span className="truncate text-[11px] text-muted-foreground">
+                {email}
+              </span>
             </div>
           )}
         </button>
@@ -60,7 +76,10 @@ export function UserDropdown({ name, email, avatarUrl, collapsed }: UserDropdown
           <Sparkles className="h-3.5 w-3.5 text-primary" /> Upgrade to Pro
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem destructive>
+        <DropdownMenuItem
+          variant="destructive"
+          onSelect={() => signOut({ redirectTo: "/login" })}
+        >
           <LogOut className="h-3.5 w-3.5" /> Log out
         </DropdownMenuItem>
       </DropdownMenuContent>

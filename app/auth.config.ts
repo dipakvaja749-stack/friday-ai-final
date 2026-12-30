@@ -1,15 +1,4 @@
-// // import type { NextAuthConfig } from "next-auth";
-// // import Credentials from "next-auth/providers/credentials";
 
-// // export default {
-// //   providers: [
-// //     Credentials({
-// //       async authorize(credentials) {
-// //         return null;
-// //       },
-// //     }),
-// //   ],
-// // } satisfies NextAuthConfig;
 
 // import type { NextAuthConfig } from "next-auth";
 // import Credentials from "next-auth/providers/credentials";
@@ -22,37 +11,54 @@
 // export default {
 //   providers: [
 //     Credentials({
-//       async authorize(credentials) {
-//         const validatedFields = LoginSchema.safeParse(credentials);
+     
+// async authorize(credentials) {
+//   const validatedFields = LoginSchema.safeParse(credentials);
 
-//         if (!validatedFields.success) return null;
+//   if (!validatedFields.success) return null;
 
-//         const { email, password } = validatedFields.data;
+//   const { email, password } = validatedFields.data;
 
-//         const user = await authRepository.findByEmail(email);
+//   const user = await authRepository.findByEmail(email);
 
-//         if (!user) return null;
+//   if (!user) return null;
 
-//         const passwordMatch = await bcrypt.compare(
-//           password,
-//           user.password
-//         );
+//   const passwordMatch = await bcrypt.compare(
+//     password,
+//     user.password
+//   );
 
-//         if (!passwordMatch) return null;
+//   if (!passwordMatch) return null;
 
-//         return user;
-//       },
+//   // Check email verification
+//   if (!user.emailVerified) {
+//     throw new Error("EMAIL_NOT_VERIFIED");
+//   }
+
+//   return {
+//     id: user.id,
+//     name: user.name,
+//     email: user.email,
+//   };
+// },
+
 //     }),
 //   ],
 // } satisfies NextAuthConfig;
 
+
 import type { NextAuthConfig } from "next-auth";
+import { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { LoginSchema } from "@/modules/auth/validations/login.schema";
 import { AuthRepository } from "@/modules/auth/repositories/auth.repository";
 import bcrypt from "bcryptjs";
 
 const authRepository = new AuthRepository();
+
+class EmailNotVerifiedError extends CredentialsSignin {
+  code = "EMAIL_NOT_VERIFIED";
+}
 
 export default {
   providers: [
@@ -74,6 +80,11 @@ export default {
         );
 
         if (!passwordMatch) return null;
+
+        // Check email verification
+        if (!user.emailVerified) {
+          throw new EmailNotVerifiedError();
+        }
 
         return {
           id: user.id,

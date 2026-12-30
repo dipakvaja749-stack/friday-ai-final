@@ -1,161 +1,64 @@
-// // // // import { getChatsAction } from "../actions/get-chats.action";
-// // // // import ChatItem from "./chat-item";
 
-// // // // export default async function ChatList() {
-// // // //   const chats = await getChatsAction();
 
-// // // //   return (
-// // // //     <>
-// // // //       {chats.map((chat) => (
-// // // //         <ChatItem key={chat.id} chat={chat} />
-// // // //       ))}
-// // // //     </>
-// // // //   );
-// // // // }
-
-// // // "use client";
-// // // import { motion } from "framer-motion";
-// // // import type { Chat } from "@/types/index";
-// // // import { ChatItem } from "./chat-item";
-
-// // // interface ChatListProps {
-// // //   chats: Chat[];
-// // //   activeId: string | null;
-// // //   onSelect: (id: string) => void;
-// // //   onRename: (id: string, title: string) => void;
-// // //   onDelete: (id: string) => void;
-// // //   onTogglePin: (id: string) => void;
-// // // }
-
-// // // // const GROUP_ORDER: Chat["group"][] = ["Today", "Yesterday", "Previous 7 Days", "Older"];
-
-// // // const GROUP_ORDER: Chat["group"][] = [
-// // //   "Today",
-// // //   "Yesterday",
-// // //   "Previous 7 Days",
-// // //   "Older",
-// // // ];
-// // // export function ChatList({ chats, activeId, onSelect, onRename, onDelete, onTogglePin }: ChatListProps) {
-// // //   const pinned = chats.filter((c) => c.pinned);
-// // //   const grouped = GROUP_ORDER.map((group) => ({
-// // //     group,
-// // //     items: chats.filter((c) => c.group === group && !c.pinned),
-// // //   })).filter((g) => g.items.length > 0);
-
-// // //   if (chats.length === 0) {
-// // //     return (
-// // //       <div className="px-3 py-10 text-center">
-// // //         <p className="text-[13px] text-muted-foreground">No chats found</p>
-// // //         <p className="mt-1 text-xs text-muted-foreground/70">Try a different search term</p>
-// // //       </div>
-// // //     );
-// // //   }
-
-// // //   return (
-// // //     <div className="flex flex-col gap-4 px-2">
-// // //       {pinned.length > 0 && (
-// // //         <section>
-// // //           <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-// // //             Pinned
-// // //           </h3>
-// // //           <div className="flex flex-col gap-0.5">
-// // //             {pinned.map((chat, i) => (
-// // //               <motion.div
-// // //                 key={chat.id}
-// // //                 initial={{ opacity: 0, y: 4 }}
-// // //                 animate={{ opacity: 1, y: 0 }}
-// // //                 transition={{ delay: i * 0.02 }}
-// // //               >
-// // //                 <ChatItem
-// // //                   chat={chat}
-// // //                   active={chat.id === activeId}
-// // //                   onSelect={onSelect}
-// // //                   onRename={onRename}
-// // //                   onDelete={onDelete}
-// // //                   onTogglePin={onTogglePin}
-// // //                 />
-// // //               </motion.div>
-// // //             ))}
-// // //           </div>
-// // //         </section>
-// // //       )}
-
-// // //       {grouped.map(({ group, items }) => (
-// // //         <section key={group}>
-// // //           <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-// // //             {group}
-// // //           </h3>
-// // //           <div className="flex flex-col gap-0.5">
-// // //             {items.map((chat, i) => (
-// // //               <motion.div
-// // //                 key={chat.id}
-// // //                 initial={{ opacity: 0, y: 4 }}
-// // //                 animate={{ opacity: 1, y: 0 }}
-// // //                 transition={{ delay: i * 0.02 }}
-// // //               >
-// // //                 <ChatItem
-// // //                   chat={chat}
-// // //                   active={chat.id === activeId}
-// // //                   onSelect={onSelect}
-// // //                   onRename={onRename}
-// // //                   onDelete={onDelete}
-// // //                   onTogglePin={onTogglePin}
-// // //                 />
-// // //               </motion.div>
-// // //             ))}
-// // //           </div>
-// // //         </section>
-// // //       ))}
-// // //     </div>
-// // //   );
-// // // }
 // // "use client";
 
-// // import { motion } from "framer-motion";
+// // import { useMemo, useState } from "react";
+// // import { Search } from "lucide-react";
+// // import { usePathname, useRouter } from "next/navigation";
+// // import { toast } from "sonner";
+
+// // import { useSidebar } from "@/components/ui/sidebar";
 // // import type { Chat } from "@/types";
 // // import { ChatItem } from "./chat-item";
-// // import { useRouter } from "next/navigation";
 // // import { deleteChatAction } from "../actions/delete-chat.action";
 // // import { renameChatAction } from "../actions/rename-chat.action";
 
 // // interface ChatListProps {
 // //   chats?: Chat[];
-// //   activeId?: string | null;
-// //   onSelect?: (id: string) => void;
-// //   onRename?: (id: string, title: string) => void;
-// //   onDelete?: (id: string) => void;
-// //   onTogglePin?: (id: string) => void;
 // // }
 
-// // export function ChatList({
-// //   chats = [],
-// //   activeId = null,
-// //   onSelect = () => {},
-// //   onRename = () => {},
-// //   onDelete = () => {},
-// //   onTogglePin = () => {},
-// // }: ChatListProps) {
-// //     const router = useRouter();
+// // export function ChatList({ chats = [] }: ChatListProps) {
+// //   const router = useRouter();
+// //   const pathname = usePathname();
+// //   const { setOpenMobile } = useSidebar();
+// //   const [search, setSearch] = useState("");
+
+// //   const filteredChats = useMemo(() => {
+// //     const query = search.trim().toLowerCase();
+// //     return chats.filter((chat) => chat.title.toLowerCase().includes(query));
+// //   }, [chats, search]);
+
+// //   function handleSelect(id: string) {
+// //     setOpenMobile(false); // mobile par chat select karta sidebar bandh
+// //     router.push(`/dashboard/chat/${id}`);
+// //   }
 
 // //   async function handleDelete(id: string) {
-// //     await deleteChatAction(id);
-// //     router.refresh();
+// //     try {
+// //       await deleteChatAction(id);
+// //       toast.success("Chat deleted successfully");
+// //       // khulli chat delete thay to dashboard par jao
+// //       if (pathname === `/dashboard/chat/${id}`) router.push("/dashboard");
+// //       router.refresh();
+// //     } catch {
+// //       toast.error("Failed to delete chat");
+// //     }
 // //   }
 
 // //   async function handleRename(id: string, title: string) {
-// //     await renameChatAction(id, title);
-// //     router.refresh();
+// //     try {
+// //       await renameChatAction(id, title);
+// //       toast.success("Chat renamed successfully");
+// //       router.refresh();
+// //     } catch {
+// //       toast.error("Failed to rename chat");
+// //     }
 // //   }
-// //   const pinned = chats.filter((c) => c.pinned);
-
-// //   const unPinned = chats.filter((c) => !c.pinned);
 
 // //   if (chats.length === 0) {
 // //     return (
-// //       <div className="px-3 py-10 text-center">
-// //         <p className="text-[13px] text-muted-foreground">
-// //           No chats found
-// //         </p>
+// //       <div className="px-3 py-8 text-center">
+// //         <p className="text-[13px] text-muted-foreground">No chats found</p>
 // //         <p className="mt-1 text-xs text-muted-foreground/70">
 // //           Start a new conversation
 // //         </p>
@@ -164,354 +67,261 @@
 // //   }
 
 // //   return (
-// //     <div className="flex flex-col gap-4 px-2">
-// //       {/* Pinned */}
-// //       {pinned.length > 0 && (
-// //         <section>
-// //           <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-// //             Pinned
-// //           </h3>
+// //     <div className="flex min-w-0 flex-col gap-3 px-1">
+// //       <div className="relative">
+// //         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+// //         {/* text-base: iPhone par input tap karta zoom na thay */}
+// //         <input
+// //           type="search"
+// //           aria-label="Search chats"
+// //           placeholder="Search chats..."
+// //           value={search}
+// //           onChange={(e) => setSearch(e.target.value)}
+// //           className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-10 pr-3 text-base text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none md:text-sm"
+// //         />
+// //       </div>
 
-// //           <div className="flex flex-col gap-0.5">
-// //             {pinned.map((chat, i) => (
-// //               <motion.div
-// //                 key={chat.id}
-// //                 initial={{ opacity: 0, y: 4 }}
-// //                 animate={{ opacity: 1, y: 0 }}
-// //                 transition={{ delay: i * 0.02 }}
-// //               >
-// //                 {/* <ChatItem
-// //                   chat={chat}
-// //                   active={chat.id === activeId}
-// //                   onSelect={onSelect}
-// //                   onRename={onRename}
-// //                   onDelete={onDelete}
-// //                   onTogglePin={onTogglePin}
-// //                 /> */}
-// //                 {/* <ChatItem
-// //   chat={chat}
-// //   active={chat.id === activeId}
-// //   onSelect={() => router.push(`/dashboard/chat/${chat.id}`)}
-// //   onRename={handleRename}
-// //   onDelete={handleDelete}
-// //   onTogglePin={() => {}}
-// // /> */}
-// // <ChatItem
-// //   chat={chat}
-// //   active={chat.id === activeId}
-// //   onSelect={(id) => router.push(`/dashboard/chat/${id}`)}
-// //   onRename={handleRename}
-// //   onDelete={handleDelete}
-// //   onTogglePin={onTogglePin}
-// // />
-// //               </motion.div>
-// //             ))}
-// //           </div>
-// //         </section>
-// //       )}
-
-// //       {/* All Chats */}
-// //       <section>
-// //         <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-// //           Chats
-// //         </h3>
-
-// //         <div className="flex flex-col gap-0.5">
-// //           {unPinned.map((chat, i) => (
-// //             <motion.div
-// //               key={chat.id}
-// //               initial={{ opacity: 0, y: 4 }}
-// //               animate={{ opacity: 1, y: 0 }}
-// //               transition={{ delay: i * 0.02 }}
-// //             >
+// //       {filteredChats.length === 0 ? (
+// //         <p className="break-words py-8 text-center text-sm text-zinc-500">
+// //           No chats found for <span className="text-white">{search}</span>
+// //         </p>
+// //       ) : (
+// //         <div className="flex min-w-0 flex-col gap-0.5">
+// //           {filteredChats.map((chat) => (
 // //             <ChatItem
-// //   chat={chat}
-// //   active={chat.id === activeId}
-// //   onSelect={(id) => router.push(`/dashboard/chat/${id}`)}
-// //   onRename={handleRename}
-// //   onDelete={handleDelete}
-// //   onTogglePin={onTogglePin}
-// // />
-// //             </motion.div>
+// //               key={chat.id}
+// //               chat={chat}
+// //               active={pathname === `/dashboard/chat/${chat.id}`}
+// //               onSelect={handleSelect}
+// //               onRename={handleRename}
+// //               onDelete={handleDelete}
+// //             />
 // //           ))}
 // //         </div>
-// //       </section>
+// //       )}
 // //     </div>
 // //   );
 // // }
 
+
 // "use client";
 
-// import { motion } from "framer-motion";
+// import { startTransition, useOptimistic, useState } from "react";
+// import { Search } from "lucide-react";
+// import { usePathname, useRouter } from "next/navigation";
+// import { toast } from "sonner";
+
+// import { useSidebar } from "@/components/ui/sidebar";
 // import type { Chat } from "@/types";
 // import { ChatItem } from "./chat-item";
-// import { useRouter } from "next/navigation";
 // import { deleteChatAction } from "../actions/delete-chat.action";
 // import { renameChatAction } from "../actions/rename-chat.action";
-// import { toast } from "sonner";
 
 // interface ChatListProps {
 //   chats?: Chat[];
-//   activeId?: string | null;
-//   onSelect?: (id: string) => void;
-//   onRename?: (id: string, title: string) => void;
-//   onDelete?: (id: string) => void;
-//   onTogglePin?: (id: string) => void;
 // }
 
-// export function ChatList({
-//   chats = [],
-//   activeId = null,
-//   onSelect = () => {},
-//   onRename = () => {},
-//   onDelete = () => {},
-//   onTogglePin = () => {},
-// }: ChatListProps) {
+// type Change = { id: string; title?: string }; // no title means delete
+
+// export function ChatList({ chats = [] }: ChatListProps) {
 //   const router = useRouter();
+//   const pathname = usePathname();
+//   const { setOpenMobile } = useSidebar();
+//   const [search, setSearch] = useState("");
 
-//   async function handleDelete(id: string) {
+//   // Shows the change at once; rolls back by itself if the server call fails
+//   const [list, applyChange] = useOptimistic(chats, (current, { id, title }: Change) =>
+//     title === undefined
+//       ? current.filter((chat) => chat.id !== id)
+//       : current.map((chat) => (chat.id === id ? { ...chat, title } : chat))
+//   );
 
-//     const res=await deleteChatAction(id);
-//     toast.success("delete chat sucesssfulyyy")
-//     router.refresh();
+//   const query = search.trim().toLowerCase();
+//   const filteredChats = list.filter((chat) => chat.title.toLowerCase().includes(query));
+
+//   function handleSelect(id: string) {
+//     setOpenMobile(false);
+//     router.push(`/dashboard/chat/${id}`);
 //   }
 
-//   async function handleRename(id: string, title: string) {
-//     await renameChatAction(id, title);
-//      toast.success("rename chat  sucesssfulyyy")
-//     router.refresh();
+//   function handleDelete(id: string) {
+//     startTransition(async () => {
+//       applyChange({ id });
+//       try {
+//         await deleteChatAction(id);
+//         toast.success("Chat deleted successfully");
+//         if (pathname === `/dashboard/chat/${id}`) router.push("/dashboard");
+//         router.refresh();
+//       } catch {
+//         toast.error("Failed to delete chat");
+//       }
+//     });
 //   }
 
-//   const pinned = chats.filter((c) => c.pinned);
-//   const unPinned = chats.filter((c) => !c.pinned);
+//   function handleRename(id: string, title: string) {
+//     startTransition(async () => {
+//       applyChange({ id, title });
+//       try {
+//         await renameChatAction(id, title);
+//         toast.success("Chat renamed successfully");
+//         router.refresh();
+//       } catch {
+//         toast.error("Failed to rename chat");
+//       }
+//     });
+//   }
 
-//   if (chats.length === 0) {
+//   if (list.length === 0) {
 //     return (
-//       <div className="px-3 py-8 text-center sm:py-10">
+//       <div className="px-3 py-8 text-center">
 //         <p className="text-[13px] text-muted-foreground">No chats found</p>
-//         <p className="mt-1 text-xs text-muted-foreground/70">
-//           Start a new conversation
-//         </p>
+//         <p className="mt-1 text-xs text-muted-foreground/70">Start a new conversation</p>
 //       </div>
 //     );
 //   }
 
 //   return (
-//     <div className="flex min-w-0 flex-col gap-3 px-1 sm:gap-4 sm:px-2">
-//       {/* Pinned */}
-//       {pinned.length > 0 && (
-//         <section className="min-w-0">
-//           <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-//             Pinned
-//           </h3>
+//     <div className="flex min-w-0 flex-col gap-3 px-1">
+//       <div className="relative">
+//         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+//         <input
+//           type="search"
+//           aria-label="Search chats"
+//           placeholder="Search chats..."
+//           value={search}
+//           onChange={(e) => setSearch(e.target.value)}
+//           className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-10 pr-3 text-base text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none md:text-sm"
+//         />
+//       </div>
 
-//           <div className="flex min-w-0 flex-col gap-0.5">
-//             {pinned.map((chat, i) => (
-//               <motion.div
-//                 key={chat.id}
-//                 initial={{ opacity: 0, y: 4 }}
-//                 animate={{ opacity: 1, y: 0 }}
-//                 transition={{ delay: i * 0.02 }}
-//                 className="min-w-0"
-//               >
-//                 <ChatItem
-//                   chat={chat}
-//                   active={chat.id === activeId}
-//                   onSelect={(id) => router.push(`/dashboard/chat/${id}`)}
-//                   onRename={handleRename}
-//                   onDelete={handleDelete}
-//                   onTogglePin={onTogglePin}
-//                 />
-//               </motion.div>
-//             ))}
-//           </div>
-//         </section>
-//       )}
-
-//       {/* All Chats */}
-//       <section className="min-w-0">
-//         <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-//           Chats
-//         </h3>
-
+//       {filteredChats.length === 0 ? (
+//         <p className="break-words py-8 text-center text-sm text-zinc-500">
+//           No chats found for <span className="text-white">{search}</span>
+//         </p>
+//       ) : (
 //         <div className="flex min-w-0 flex-col gap-0.5">
-//           {unPinned.map((chat, i) => (
-//             <motion.div
+//           {filteredChats.map((chat) => (
+//             <ChatItem
 //               key={chat.id}
-//               initial={{ opacity: 0, y: 4 }}
-//               animate={{ opacity: 1, y: 0 }}
-//               transition={{ delay: i * 0.02 }}
-//               className="min-w-0"
-//             >
-//               <ChatItem
-//                 chat={chat}
-//                 active={chat.id === activeId}
-//                 onSelect={(id) => router.push(`/dashboard/chat/${id}`)}
-//                 onRename={handleRename}
-//                 onDelete={handleDelete}
-//                 onTogglePin={onTogglePin}
-//               />
-//             </motion.div>
+//               chat={chat}
+//               active={pathname === `/dashboard/chat/${chat.id}`}
+//               onSelect={handleSelect}
+//               onRename={handleRename}
+//               onDelete={handleDelete}
+//             />
 //           ))}
 //         </div>
-//       </section>
+//       )}
 //     </div>
 //   );
 // }
 "use client";
 
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { startTransition, useOptimistic, useState } from "react";
 import { Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { useSidebar } from "@/components/ui/sidebar";
 import type { Chat } from "@/types";
 import { ChatItem } from "./chat-item";
 import { deleteChatAction } from "../actions/delete-chat.action";
 import { renameChatAction } from "../actions/rename-chat.action";
-import { togglePinAction } from "../actions/toggle-pin.action";
 
 interface ChatListProps {
-  chats?: Chat[];
-  activeId?: string | null;
-  onSelect?: (id: string) => void;
-  onRename?: (id: string, title: string) => void;
-  onDelete?: (id: string) => void;
-  onTogglePin?: (id: string) => void;
+  chats?: Pick<Chat, "id" | "title">[];
 }
 
-export function ChatList({
-  chats = [],
-  activeId = null,
-  onSelect = () => {},
-  onRename = () => {},
-  onDelete = () => {},
-  onTogglePin = () => {},
-}: ChatListProps) {
-  const router = useRouter();
+type Change = { id: string; title?: string }; // no title means delete
 
+export function ChatList({ chats = [] }: ChatListProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
   const [search, setSearch] = useState("");
 
-  // Filter chats
-  const filteredChats = useMemo(() => {
-    return chats.filter((chat) =>
-      chat.title.toLowerCase().includes(search.toLowerCase()),
-    );
-  }, [chats, search]);
+  // Shows the change at once; rolls back by itself if the server call fails
+  const [list, applyChange] = useOptimistic(chats, (current, { id, title }: Change) =>
+    title === undefined
+      ? current.filter((chat) => chat.id !== id)
+      : current.map((chat) => (chat.id === id ? { ...chat, title } : chat))
+  );
 
-  const pinned = filteredChats.filter((c) => c.pinned);
-  const unPinned = filteredChats.filter((c) => !c.pinned);
+  const query = search.trim().toLowerCase();
+  const filteredChats = list.filter((chat) => chat.title.toLowerCase().includes(query));
 
-  async function handleDelete(id: string) {
-    await deleteChatAction(id);
-    toast.success("Chat deleted successfully");
-    router.refresh();
+  function handleSelect(id: string) {
+    setOpenMobile(false);
+    router.push(`/dashboard/chat/${id}`);
   }
 
-  async function handleRename(id: string, title: string) {
-    await renameChatAction(id, title);
-    toast.success("Chat renamed successfully");
-    router.refresh();
+  function handleDelete(id: string) {
+    startTransition(async () => {
+      applyChange({ id });
+      try {
+        await deleteChatAction(id);
+        toast.success("Chat deleted successfully");
+        if (pathname === `/dashboard/chat/${id}`) router.push("/dashboard");
+        router.refresh();
+      } catch {
+        toast.error("Failed to delete chat");
+      }
+    });
   }
 
-  // Empty chat list
-  if (chats.length === 0) {
+  function handleRename(id: string, title: string) {
+    startTransition(async () => {
+      applyChange({ id, title });
+      try {
+        await renameChatAction(id, title);
+        toast.success("Chat renamed successfully");
+        router.refresh();
+      } catch {
+        toast.error("Failed to rename chat");
+      }
+    });
+  }
+
+  if (list.length === 0) {
     return (
-      <div className="px-3 py-8 text-center sm:py-10">
+      <div className="px-3 py-8 text-center">
         <p className="text-[13px] text-muted-foreground">No chats found</p>
-        <p className="mt-1 text-xs text-muted-foreground/70">
-          Start a new conversation
-        </p>
+        <p className="mt-1 text-xs text-muted-foreground/70">Start a new conversation</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 px-1 sm:gap-4 sm:px-2">
-      {/* Search */}
+    <div className="flex min-w-0 flex-col gap-3 px-1">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-
         <input
-          type="text"
+          type="search"
+          aria-label="Search chats"
           placeholder="Search chats..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-zinc-800 bg-zinc-900 py-2 pl-10 pr-3 text-sm text-white placeholder:text-zinc-500 transition focus:border-emerald-500 focus:outline-none"
+          className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-10 pr-3 text-base text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none md:text-sm"
         />
       </div>
 
-      {/* No search results */}
-      {filteredChats.length === 0 && search && (
-        <div className="py-10 text-center">
-          <p className="text-sm text-zinc-500">No chats found for</p>
-          <p className="mt-1 font-medium text-white">{search}</p>
+      {filteredChats.length === 0 ? (
+        <p className="break-words py-8 text-center text-sm text-zinc-500">
+          No chats found for <span className="text-white">{search}</span>
+        </p>
+      ) : (
+        <div className="flex min-w-0 flex-col gap-0.5">
+          {filteredChats.map((chat) => (
+            <ChatItem
+              key={chat.id}
+              chat={chat}
+              active={pathname === `/dashboard/chat/${chat.id}`}
+              onSelect={handleSelect}
+              onRename={handleRename}
+              onDelete={handleDelete}
+            />
+          ))}
         </div>
-      )}
-
-      {/* Pinned Chats */}
-      {pinned.length > 0 && (
-        <section className="min-w-0">
-          <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-            Pinned
-          </h3>
-
-          <div className="flex min-w-0 flex-col gap-0.5">
-            {pinned.map((chat, i) => (
-              <motion.div
-                key={chat.id}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-                className="min-w-0"
-              >
-                <ChatItem
-                  chat={chat}
-                  active={chat.id === activeId}
-                  onSelect={(id) => router.push(`/dashboard/chat/${id}`)}
-                  onRename={handleRename}
-                  onDelete={handleDelete}
-                  onTogglePin={async (id) => {
-                    await togglePinAction(id);
-                    toast.success("Chat updated");
-                    router.refresh();
-                  }}
-                />
-              </motion.div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Normal Chats */}
-      {unPinned.length > 0 && (
-        <section className="min-w-0">
-          <h3 className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
-            Chats
-          </h3>
-
-          <div className="flex min-w-0 flex-col gap-0.5">
-            {unPinned.map((chat, i) => (
-              <motion.div
-                key={chat.id}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-                className="min-w-0"
-              >
-                <ChatItem
-                  chat={chat}
-                  active={chat.id === activeId}
-                  onSelect={(id) => router.push(`/dashboard/chat/${id}`)}
-                  onRename={handleRename}
-                  onDelete={handleDelete}
-                  onTogglePin={onTogglePin}
-                />
-              </motion.div>
-            ))}
-          </div>
-        </section>
       )}
     </div>
   );

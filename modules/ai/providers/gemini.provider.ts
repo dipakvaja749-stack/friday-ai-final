@@ -1,470 +1,253 @@
-// // // // // // // import { GoogleGenAI } from "@google/genai";
 
-// // // // // // // const ai = new GoogleGenAI({
-// // // // // // //   apiKey: process.env.GEMINI_API_KEY!,
-// // // // // // // });
 
-// // // // // // // export class GeminiProvider {
-// // // // // // //   async generate(prompt: string) {
-// // // // // // //     const response = await ai.models.generateContent({
-// // // // // // //       model: "gemini-2.5-flash",
-// // // // // // //       contents: prompt,
-// // // // // // //     });
 
-// // // // // // //     return response.text;
-// // // // // // //   }
-// // // // // // // }
+// import axios from "axios";
+// import { GenerateResponseInput } from "../actions/generate-response.action";
 
-// // // // // // import { GoogleGenAI } from "@google/genai";
+// const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
-// // // // // // const ai = new GoogleGenAI({
-// // // // // //   apiKey: process.env.GEMINI_API_KEY!,
-// // // // // // });
-// // // // // // console.log("api_key ::->",process.env.GEMINI_API_KEY);
-// // // // // // export class GeminiProvider {
-// // // // // //   async generate(prompt: string) {
-// // // // // //     try {
-// // // // // //       const response = await ai.models.generateContent({
-// // // // // //         model: "gemini-2.5-flash",
-// // // // // //         contents: prompt,
-// // // // // //       });
+// const OPENROUTER_URL =
+//   "https://openrouter.ai/api/v1/chat/completions";
 
-// // // // // //       return response.text ?? "No response generated.";
-// // // // // //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-// // // // // //     } catch (error: any) {
-// // // // // //       console.error("Gemini Error:", error);
-
-// // // // // //       return "AI service is temporarily unavailable. Please try again later.";
-// // // // // //     }
-// // // // // //   }
-// // // // // // }
-
-// // // // // // import { GoogleGenAI } from "@google/genai";
-
-// // // // // // const ai = new GoogleGenAI({
-// // // // // //   apiKey: process.env.GEMINI_API_KEY!,
-// // // // // // });
-
-// // // // // // export class GeminiProvider {
-// // // // // //   async generate(prompt: string) {
-// // // // // //     try {
-// // // // // //       const response = await ai.models.generateContent({
-// // // // // //         model: "gemini-2.5-flash",
-// // // // // //         contents: prompt,
-// // // // // //       });
-
-// // // // // //       return response.text ?? "No response";
-// // // // // //     } catch (error) {
-// // // // // //       console.error("Gemini Error:", error);
-// // // // // //       return "AI service temporarily unavailable.";
-// // // // // //     }
-// // // // // //   }
-// // // // // // }
-
-// // // // // import { GoogleGenAI } from "@google/genai";
-
-// // // // // const ai = new GoogleGenAI({
-// // // // //   apiKey: process.env.GEMINI_API_KEY!,
-// // // // // });
-
-// // // // // export class GeminiProvider {
-// // // // //   async generate(prompt: string) {
-// // // // //     try {
-// // // // //       const response = await ai.models.generateContent({
-// // // // //         model: "gemini-2.5-flash",
-// // // // //         contents: prompt,
-// // // // //       });
-
-// // // // //       return response.text;
-// // // // //     } catch (error: any) {
-// // // // //       console.error("Gemini Error:", error);
-
-// // // // //       return "Sorry, AI service is currently busy. Please try again after a few seconds.";
-// // // // //     }
-// // // // //   }
-// // // // // }
-// // // // import Groq from "groq-sdk";
-
-// // // // const groq = new Groq({
-// // // //   apiKey: process.env.GROQ_API_KEY,
-// // // // });
-
-// // // // export class GroqProvider {
-// // // //   async generate(prompt: string) {
-// // // //     const response = await groq.chat.completions.create({
-// // // //       model: "llama-3.3-70b-versatile",
-// // // //       messages: [
-// // // //         {
-// // // //           role: "user",
-// // // //           content: prompt,
-// // // //         },
-// // // //       ],
-// // // //     });
-
-// // // //     return response.choices[0].message.content;
-// // // //   }
-// // // // }
-// // // import { GoogleGenerativeAI } from "@google/generative-ai";
-
-// // // const genAI = new GoogleGenerativeAI(
-// // //   process.env.GEMINI_API_KEY!
-// // // );
-
-// // // export class GeminiProvider {
-// // //   async generate(prompt: string) {
-// // //     const model = genAI.getGenerativeModel({
-// // //       model: "gemini-2.5-flash",
-// // //     });
-
-// // //     let retries = 3;
-
-// // //     while (retries > 0) {
-// // //       try {
-// // //         const result = await model.generateContent(prompt);
-
-// // //         return result.response.text();
-// // //       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-// // //       } catch (error: any) {
-// // //         if (error?.status === 503) {
-// // //           retries--;
-
-// // //           if (retries === 0) {
-// // //             return "AI is busy right now. Please try again in a few seconds.";
-// // //           }
-
-// // //           await new Promise((resolve) =>
-// // //             setTimeout(resolve, 2000)
-// // //           );
-// // //         } else {
-// // //           throw error;
-// // //         }
-// // //       }
-// // //     }
-
-// // //     return "No response";
-// // //   }
-// // // }
-
-// // // import { GoogleGenerativeAI } from "@google/generative-ai";
-// // // import Groq from "groq-sdk";
-
-// // // const genAI = new GoogleGenerativeAI(
-// // //   process.env.GEMINI_API_KEY!
-// // // );
-
-// // // const groq = new Groq({
-// // //   apiKey: process.env.GROQ_API_KEY,
-// // // });
-
-// // // export class GeminiProvider {
-// // //   async generate(prompt: string) {
-// // //     try {
-// // //       const model = genAI.getGenerativeModel({
-// // //         model: "gemini-2.5-flash",
-// // //       });
-
-// // //       const result = await model.generateContent(prompt);
-
-// // //       return result.response.text();
-// // //     } catch (error) {
-// // //       console.log(
-// // //         "Gemini failed, switching to Groq..."
-// // //       );
-
-// // //       const response =
-// // //         await groq.chat.completions.create({
-// // //           model: "llama-3.3-70b-versatile",
-// // //           messages: [
-// // //             {
-// // //               role: "user",
-// // //               content: prompt,
-// // //             },
-// // //           ],
-// // //         });
-
-// // //       return (
-// // //         response.choices[0].message.content ??
-// // //         "No response"
-// // //       );
-// // //     }
-// // //   }
-// // // }
-// // import { GoogleGenerativeAI } from "@google/generative-ai";
-// // import Groq from "groq-sdk";
-
-// // const genAI = new GoogleGenerativeAI(
-// //   process.env.GEMINI_API_KEY!
-// // );
-
-// // const groq = new Groq({
-// //   apiKey: process.env.GROQ_API_KEY,
-// // });
-
-// // export class GeminiProvider {
-// //   async generate(
-// //     prompt: string,
-// //     imageUrl?: string
-// //   ) {
-// //     try {
-// //       const model = genAI.getGenerativeModel({
-// //         model: "gemini-2.5-flash",
-// //       });
-
-// //       // -----------------------------
-// //       // TEXT ONLY
-// //       // -----------------------------
-// //       if (!imageUrl) {
-// //         const result =
-// //           await model.generateContent(prompt);
-
-// //         return result.response.text();
-// //       }
-
-// //       // -----------------------------
-// //       // IMAGE + TEXT (VISION)
-// //       // -----------------------------
-
-// //       const imageResponse = await fetch(imageUrl);
-
-// //       const arrayBuffer =
-// //         await imageResponse.arrayBuffer();
-
-// //       const base64 = Buffer.from(
-// //         arrayBuffer
-// //       ).toString("base64");
-
-// //       const result =
-// //         await model.generateContent([
-// //           {
-// //             text: prompt,
-// //           },
-// //           {
-// //             inlineData: {
-// //               mimeType: "image/jpeg",
-// //               data: base64,
-// //             },
-// //           },
-// //         ]);
-
-// //       return result.response.text();
-// //     } catch (error) {
-// //       console.log(
-// //         "Gemini failed, switching to Groq..."
-// //       );
-
-// //       const response =
-// //         await groq.chat.completions.create({
-// //           model: "llama-3.3-70b-versatile",
-// //           messages: [
-// //             {
-// //               role: "user",
-// //               content: prompt,
-// //             },
-// //           ],
-// //         });
-
-// //       return (
-// //         response.choices[0].message.content ??
-// //         "No response"
-// //       );
-// //     }
-// //   }
-// // }
-// import { GoogleGenerativeAI } from "@google/generative-ai";
-// import Groq from "groq-sdk";
-
-// const genAI = new GoogleGenerativeAI(
-//   process.env.GEMINI_API_KEY!
-// );
-
-// const groq = new Groq({
-//   apiKey: process.env.GROQ_API_KEY,
-// });
-
-// interface GenerateInput {
-//   prompt: string;
-//   imageUrl?: string;
-// }
+// const MODEL = "openrouter/free";
 
 // export class GeminiProvider {
 //   async generate({
 //     prompt,
-//     imageUrl,
-//   }: GenerateInput) {
+//     fileUrl,
+//     fileType,
+//   }: GenerateResponseInput) {
 //     try {
-//       const model = genAI.getGenerativeModel({
-//         model: "gemini-2.5-flash",
-//       });
-
-//       // TEXT ONLY
-//       if (!imageUrl) {
-//         const result = await model.generateContent(
-//           prompt
-//         );
-
-//         return result.response.text();
+//       if (!OPENROUTER_API_KEY) {
+//         throw new Error("OPENROUTER_API_KEY is not defined");
 //       }
 
-//       // IMAGE + TEXT
-//       const imageResponse = await fetch(imageUrl);
-
-//       const arrayBuffer =
-//         await imageResponse.arrayBuffer();
-
-//       const base64 = Buffer.from(
-//         arrayBuffer
-//       ).toString("base64");
-
-//       const result =
-//         await model.generateContent([
+//       // =========================
+//       // TEXT ONLY
+//       // =========================
+//       if (!fileUrl) {
+//         const response = await axios.post(
+//           OPENROUTER_URL,
 //           {
-//             text: prompt,
+//             model: MODEL,
+//             max_tokens: 2000,
+//             messages: [
+//               {
+//                 role: "user",
+//                 content: prompt,
+//               },
+//             ],
 //           },
 //           {
-//             inlineData: {
-//               mimeType: "image/jpeg",
-//               data: base64,
+//             headers: {
+//               Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+//               "Content-Type": "application/json",
 //             },
-//           },
-//         ]);
+//           }
+//         );
 
-//       return result.response.text();
-//     } catch (error) {
-//       console.log(
-//         "Gemini failed, switching to Groq..."
-//       );
+//         return (
+//           response.data?.choices?.[0]?.message?.content ??
+//           "No response"
+//         );
+//       }
 
-//       const response =
-//         await groq.chat.completions.create({
-//           model: "llama-3.3-70b-versatile",
-//           messages: [
-//             {
-//               role: "user",
-//               content: prompt,
-//             },
-//           ],
+//       // =========================
+//       // IMAGE
+//       // =========================
+//       if (fileType === "image") {
+//         const imageResponse = await axios.get(fileUrl, {
+//           responseType: "arraybuffer",
 //         });
 
-//       return (
-//         response.choices[0].message.content ??
-//         "No response"
-//       );
+//         const base64 = Buffer.from(
+//           imageResponse.data
+//         ).toString("base64");
+
+//         const mimeType =
+//           imageResponse.headers["content-type"] ||
+//           "image/jpeg";
+
+//         const response = await axios.post(
+//           OPENROUTER_URL,
+//           {
+//             model: MODEL,
+//             max_tokens: 2000,
+//             messages: [
+//               {
+//                 role: "user",
+//                 content: [
+//                   {
+//                     type: "text",
+//                     text: prompt,
+//                   },
+//                   {
+//                     type: "image_url",
+//                     image_url: {
+//                       url: `data:${mimeType};base64,${base64}`,
+//                     },
+//                   },
+//                 ],
+//               },
+//             ],
+//           },
+//           {
+//             headers: {
+//               Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+//               "Content-Type": "application/json",
+//             },
+//           }
+//         );
+
+//         return (
+//           response.data?.choices?.[0]?.message?.content ??
+//           "No response"
+//         );
+//       }
+
+//       // =========================
+//       // PDF
+//       // =========================
+//       if (fileType === "pdf") {
+//         const pdfResponse = await axios.get(fileUrl, {
+//           responseType: "arraybuffer",
+//         });
+
+//         const base64 = Buffer.from(
+//           pdfResponse.data
+//         ).toString("base64");
+
+//         const response = await axios.post(
+//           OPENROUTER_URL,
+//           {
+//             model: MODEL,
+//             max_tokens: 2000,
+//             messages: [
+//               {
+//                 role: "user",
+//                 content: [
+//                   {
+//                     type: "text",
+//                     text: prompt,
+//                   },
+//                   {
+//                     type: "file",
+//                     file: {
+//                       filename: "document.pdf",
+//                       file_data: `data:application/pdf;base64,${base64}`,
+//                     },
+//                   },
+//                 ],
+//               },
+//             ],
+//           },
+//           {
+//             headers: {
+//               Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+//               "Content-Type": "application/json",
+//             },
+//           }
+//         );
+
+//         return (
+//           response.data?.choices?.[0]?.message?.content ??
+//           "No response"
+//         );
+//       }
+
+//       return "Unsupported file type.";
+//     } catch (error: unknown) {
+//       if (axios.isAxiosError(error)) {
+//         console.error(
+//           "OpenRouter failed:",
+//           error.response?.data ?? error.message
+//         );
+//       } else if (error instanceof Error) {
+//         console.error(
+//           "OpenRouter failed:",
+//           error.message
+//         );
+//       } else {
+//         console.error(
+//           "OpenRouter failed:",
+//           error
+//         );
+//       }
+
+//       return "AI response generation failed.";
 //     }
 //   }
 // }
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import Groq from "groq-sdk";
+
+import axios from "axios";
 import { GenerateResponseInput } from "../actions/generate-response.action";
 
-const genAI = new GoogleGenerativeAI(
-  process.env.GEMINI_API_KEY!
-);
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY!,
-});
+// Tried in order: fast paid Gemini first, then the free router
+const MODELS = ["google/gemini-3.1-flash-lite", "openrouter/free"];
 
 export class GeminiProvider {
-  async generate({
-    prompt,
-    fileUrl,
-    fileType,
-  }: GenerateResponseInput) {
+  async generate({ prompt, fileUrl, fileType }: GenerateResponseInput) {
     try {
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
-      });
-
-      // -------------------------
-      // TEXT ONLY
-      // -------------------------
-      if (!fileUrl) {
-        const result = await model.generateContent(prompt);
-        return result.response.text();
+      if (!OPENROUTER_API_KEY) {
+        throw new Error("OPENROUTER_API_KEY is not defined");
       }
 
-      // -------------------------
-      // IMAGE
-      // -------------------------
-      if (fileType === "image") {
-        const imageResponse = await fetch(fileUrl);
-
-        const arrayBuffer =
-          await imageResponse.arrayBuffer();
-
-        const base64 = Buffer.from(arrayBuffer).toString(
-          "base64"
-        );
-
-        const mimeType =
-          imageResponse.headers.get("content-type") ??
-          "image/jpeg";
-
-        const result = await model.generateContent([
-          {
-            text: prompt,
-          },
-          {
-            inlineData: {
-              mimeType,
-              data: base64,
-            },
-          },
-        ]);
-
-        return result.response.text();
+      // Send the file's URL, so our server doesn't download and re-encode it
+      let content: unknown = prompt;
+      if (fileUrl) {
+        if (fileType === "image") {
+          content = [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: fileUrl } },
+          ];
+        } else if (fileType === "pdf") {
+          content = [
+            { type: "text", text: prompt },
+            { type: "file", file: { filename: "document.pdf", file_data: fileUrl } },
+          ];
+        } else {
+          return "Unsupported file type.";
+        }
       }
 
-      // -------------------------
-      // PDF
-      // -------------------------
-      if (fileType === "pdf") {
-        const pdfResponse = await fetch(fileUrl);
-
-        const arrayBuffer =
-          await pdfResponse.arrayBuffer();
-
-        const base64 = Buffer.from(arrayBuffer).toString(
-          "base64"
-        );
-
-        const result = await model.generateContent([
-          {
-            text: prompt,
-          },
-          {
-            inlineData: {
-              mimeType: "application/pdf",
-              data: base64,
-            },
-          },
-        ]);
-
-        return result.response.text();
-      }
-
-      return "Unsupported file type.";
-    } catch (error) {
-      console.log(
-        "Gemini failed, switching to Groq...",
-        error
-      );
-
-      const response =
-        await groq.chat.completions.create({
-          model: "llama-3.3-70b-versatile",
-          messages: [
+      for (const model of MODELS) {
+        try {
+          const response = await axios.post(
+            OPENROUTER_URL,
             {
-              role: "user",
-              content: prompt,
+              model,
+              max_tokens: 2000,
+              ...(model.startsWith("google/") && { reasoning: { effort: "minimal" } }),
+              messages: [{ role: "user", content }],
             },
-          ],
-        });
+            {
+              headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}` },
+              timeout: 60_000,
+            }
+          );
 
-      return (
-        response.choices[0].message.content ??
-        "No response"
+          const text = response.data?.choices?.[0]?.message?.content;
+          if (text) return text;
+          console.warn(`${model} returned no text`, response.data?.error);
+        } catch (error) {
+          // Limit reached, no credits, model down: try the next one
+          console.warn(
+            `${model} failed:`,
+            axios.isAxiosError(error) ? error.response?.data ?? error.message : error
+          );
+        }
+      }
+
+      return "AI response generation failed.";
+    } catch (error) {
+      console.error(
+        "OpenRouter failed:",
+        axios.isAxiosError(error) ? error.response?.data ?? error.message : error
       );
+      return "AI response generation failed.";
     }
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import {
   Plus,
   Sparkles,
@@ -56,7 +56,7 @@ const suggestions: Suggestion[] = [
   },
 ];
 
-const fadeUp = {
+const fadeUp: Variants = {
   hidden: { opacity: 0, y: 16 },
   visible: (delay = 0) => ({
     opacity: 1,
@@ -115,14 +115,14 @@ export default function DashboardComponent({
         chatId: chatId,
       });
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "ASSISTANT",
-          content:
-            response ?? "Something went wrong while generating a response.",
-        },
-      ]);
+  setMessages((prev) => [
+  ...prev,
+  {
+    role: "ASSISTANT",
+    content:
+      response.response ?? "Something went wrong while generating a response.",
+  },
+]);
     } catch (error) {
       setMessages((prev) => [
         ...prev,
