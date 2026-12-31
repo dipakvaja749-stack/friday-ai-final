@@ -1164,6 +1164,11 @@ export function RegisterForm() {
     try {
       await action();
     } catch (e: any) {
+      console.log("REGISTER FORM ERROR:", {
+  url: e.config?.baseURL ? e.config.baseURL + e.config.url : e.config?.url,
+  status: e.response?.status,
+  message: e.response?.data?.message ?? e.message,
+});
       setError(e.response?.data?.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);

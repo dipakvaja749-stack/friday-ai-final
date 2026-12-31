@@ -62,6 +62,12 @@ export function LoginForm() {
           router.push("/register");
           return;
         }
+        console.log("LOGIN RESULT:", {
+  ok: result?.ok,
+  status: result?.status,
+  error: result?.error,
+  code: result?.code,
+});
 
         setErrors({ general: "Invalid email or password" });
         setIsLoading(false);
