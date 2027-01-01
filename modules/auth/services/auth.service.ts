@@ -22,10 +22,28 @@ export class AuthService {
       password: hashedPassword,
     });
   }
-  async login(data: LoginDto) {
+//   async login(data: LoginDto) {
+//   const user = await this.authRepository.findByEmail(data.email);
+
+//   if (!user) {
+//     throw new Error("Invalid credentials");
+//   }
+
+//   const passwordMatch = await bcrypt.compare(
+//     data.password,
+//     user.password
+//   );
+
+//   if (!passwordMatch) {
+//     throw new Error("Invalid credentials");
+//   }
+
+//   return user;
+// }
+async login(data: LoginDto) {
   const user = await this.authRepository.findByEmail(data.email);
 
-  if (!user) {
+  if (!user || !user.password) {
     throw new Error("Invalid credentials");
   }
 

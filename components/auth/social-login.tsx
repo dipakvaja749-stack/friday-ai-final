@@ -87,6 +87,7 @@
 //     </div>
 //   );
 // }
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -121,11 +122,18 @@ const providers = [
 export function SocialLogin({ mode = "login" }: SocialLoginProps) {
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
 
-  const handleSocialSignIn = async (provider: string) => {
+ const handleSocialSignIn = async (provider: string) => {
+  try {
     setLoadingProvider(provider);
-    await signIn(provider, { callbackUrl: "/" });
+
+    await signIn(provider, {
+      redirectTo: "/dashboard",
+    });
+  } catch (error) {
+    console.error(`${provider} sign-in error:`, error);
     setLoadingProvider(null);
-  };
+  }
+};
 
   return (
     <div className="space-y-3">

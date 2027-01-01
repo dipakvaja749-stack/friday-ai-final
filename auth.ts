@@ -1,3 +1,12 @@
+// // // // import NextAuth from "next-auth";
+// // // // import authConfig from "@/app/auth.config";
+
+// // // // export const {
+// // // //   handlers,
+// // // //   auth,
+// // // //   signIn,
+// // // //   signOut
+// // // // } = NextAuth(authConfig);
 // // // import NextAuth from "next-auth";
 // // // import authConfig from "@/app/auth.config";
 
@@ -5,8 +14,29 @@
 // // //   handlers,
 // // //   auth,
 // // //   signIn,
-// // //   signOut
-// // // } = NextAuth(authConfig);
+// // //   signOut,
+// // // } = NextAuth({
+// // //   session: {
+// // //     strategy: "jwt",
+// // //   },
+
+// // //   pages: {
+// // //     signIn: "/login",
+// // //   },
+
+// // //   ...authConfig,
+
+// // //   callbacks: {
+// // //     async jwt({ token }) {
+// // //       return token;
+// // //     },
+
+// // //     async session({ session, token }) {
+// // //       return session;
+// // //     },
+// // //   },
+// // // });
+
 // // import NextAuth from "next-auth";
 // // import authConfig from "@/app/auth.config";
 
@@ -27,11 +57,20 @@
 // //   ...authConfig,
 
 // //   callbacks: {
-// //     async jwt({ token }) {
+// //     async jwt({ token, user }) {
+// //       // Login time
+// //       if (user) {
+// //         token.id = user.id;
+// //       }
+
 // //       return token;
 // //     },
 
 // //     async session({ session, token }) {
+// //       if (session.user) {
+// //         session.user.id = token.id as string;
+// //       }
+
 // //       return session;
 // //     },
 // //   },
@@ -58,7 +97,7 @@
 
 //   callbacks: {
 //     async jwt({ token, user }) {
-//       // Login time
+
 //       if (user) {
 //         token.id = user.id;
 //       }
@@ -67,6 +106,7 @@
 //     },
 
 //     async session({ session, token }) {
+
 //       if (session.user) {
 //         session.user.id = token.id as string;
 //       }
@@ -78,6 +118,8 @@
 
 import NextAuth from "next-auth";
 import authConfig from "@/app/auth.config";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import { prisma } from "@/app/lib/prisma";
 
 export const {
   handlers,
@@ -85,6 +127,8 @@ export const {
   signIn,
   signOut,
 } = NextAuth({
+  adapter: PrismaAdapter(prisma),
+
   session: {
     strategy: "jwt",
   },
@@ -97,7 +141,6 @@ export const {
 
   callbacks: {
     async jwt({ token, user }) {
-
       if (user) {
         token.id = user.id;
       }
@@ -106,7 +149,6 @@ export const {
     },
 
     async session({ session, token }) {
-
       if (session.user) {
         session.user.id = token.id as string;
       }
