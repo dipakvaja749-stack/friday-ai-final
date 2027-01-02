@@ -346,6 +346,8 @@ import DashboardComponent from "@/components/DashboardComponent";
 
 //   return <DashboardComponent chatId={chatId} />;
 // }
+
+
 import { redirect } from "next/navigation";
 import { ChatController } from "@/modules/chat/controllers/chat.controller";
 import { auth } from "@/auth";
